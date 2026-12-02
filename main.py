@@ -1,16 +1,16 @@
 import os,json,urllib.request as u
 ST=[];JM=[]
-def z(r,f):return r*4+f//2 if 0<=r<8 and 0<=f<8 else-1
+def z(r,f):return r*4+f//2 if 0<=r<8>0<=f<8 else-1
 for q in range(32):
  a=q>>2;b=(q&3)*2|a&1
  for dr,df in((1,-1),(1,1),(-1,-1),(-1,1)):
   r=a+dr;f=b+df;ST.append(z(r,f))
   r+=dr;f+=df;JM.append(z(r,f))
 NM=[chr(97+((q&3)*2|q>>2&1))+str(q//4+1)for q in range(32)]
-PM=(-1,8,4,8,0,0,0,-1,1,5,5,2,4,7,7,3,6,10,10,7,11,14,14,10,15,16,16,16,0,0,0,-1)
-PK=(-6,0,3,-3,0,6,3,-3,0,6,9,3,6,12,9,3,3,9,12,6,3,9,6,0,-3,3,6,0,-3,3,0,-6)
+PM=b'/848000/155247736::7;>>:?@@@000/'
+PK=b'*03-063-06936<9339<63960-360-30*'
 B=W=K=S=Q=N=0
-LIM=16000;F=2**32-1;C=1<<42;L=lambda x:x.bit_length()-1;DR=((0,1),(2,3),(0,3))
+LIM=16000;F=2**32-1;C=1<<42;L=int.bit_length;DR=((0,1),(2,3),(0,3))
 TT={};KL=[[-1]*2 for _ in range(70)];HI=[0]*1024;SK=[]
 AB=Exception
 def jp(st,q,kg,oc,th,tk,mv):
@@ -19,27 +19,25 @@ def jp(st,q,kg,oc,th,tk,mv):
   l=JM[q*4+d];i=ST[q*4+d]
   if l>=0 and not oc>>l&1 and th>>i&1:
    y=1;t=tk|1<<i
-   if not kg and(l>27 if S==0 else l<4):mv.append(st|l<<5|t<<10|C)
+   if not kg and(l<4 if S else l>27):mv.append(st|l<<5|t<<10|C)
    else:jp(st,l,kg,oc^1<<i,th^1<<i,t,mv)
  if not y and tk:mv.append(st|q<<5|tk<<10)
 def gen():
- us=(B,W)[S];th=(W,B)[S];oc=B|W;mv=[];p=us
+ us=(B,W)[S];th=(W,B)[S];oc=B|W;mv=[];qv=[];p=us
  while p:
-  q=L(b:=p&-p);p^=b;jp(q,q,K&b,oc^b,th,0,mv)
- if mv:return mv
- p=us
- while p:
-  q=L(b:=p&-p);p^=b;kg=K&b;a,z=DR[2 if kg else S]
-  for d in range(a,z+1):
-   t=ST[q*4+d]
-   if t>=0 and not oc>>t&1:mv.append(q|t<<5|(C if not kg and(t>27 if S==0 else t<4)else 0))
- return mv
+  q=L(b:=p&-p)-1;p^=b;jp(q,q,K&b,oc^b,th,0,mv)
+  if not mv:
+   kg=K&b;a,z=DR[2 if kg else S]
+   for d in range(a,z+1):
+    t=ST[q*4+d]
+    if t>=0 and not oc>>t&1:qv.append(q|t<<5|C*(not kg and(t<4 if S else t>27)))
+ return mv or qv
 def ev():
  s=0;m=B|W
  while m:
-  q=L(b:=m&-m);m^=b
-  if B&b:s+=300+PK[q] if K&b else 100+PM[q]
-  else:s-=300+PK[31-q] if K&b else 100+PM[31-q]
+  q=L(b:=m&-m)-1;m^=b
+  if B&b:s+=102+PK[q] if K&b else 52+PM[q]
+  else:s-=102+PK[31-q] if K&b else 52+PM[31-q]
  a=B.bit_count();b=W.bit_count();k=(B&K).bit_count()-(W&K).bit_count()
  s+=(a-b+k*2)*(24-a-b)
  return(s,-s)[S]+5
@@ -81,7 +79,7 @@ def srch(dp,al,be,pl):
    s=e[1];s+=-pl if s>9e4 else pl if s<-9e4 else 0
    if e[2]==0 or e[2]==2 and s>=be or e[2]==1 and s<=al:return s
  TM=tm;PL=pl
- mv.sort(key=kf,reverse=True)
+ mv.sort(key=kf,reverse=1)
  a0=al;bs=-1e5-1;bm=mv[0]
  for i,m in enumerate(mv):
   mk(m)
@@ -99,8 +97,9 @@ def srch(dp,al,be,pl):
  TT[ky]=(dp,bs+(pl if bs>9e4 else-pl if bs<-9e4 else 0),2*(bs>=be)+(bs<=a0),bm)
  return bs
 def root():
- global N,TM,PL
+ global N,TM,PL,LIM
  N=0
+ LIM=24000 if(B|W).bit_count()<12 else 16000
  mv=gen()
  if len(mv)==1:return mv[0]
  TM=-1;PL=0;mv.sort(key=kf,reverse=True)
@@ -108,13 +107,16 @@ def root():
  for d in range(25):
   try:
    al=-1e5-1;sc={}
-   for m in mv:
+   for j,m in enumerate(mv):
     mk(m)
-    try:s=-srch(d-1,-1e5-1,-al,1)
+    try:
+     if j:s=-srch(d-1,-al-1,-al,1)
+     else:s=-srch(d-1,-1e5-1,-al,1)
+     if j and s>al:s=-srch(d-1,-1e5-1,-al,1)
     finally:um()
     sc[m]=s
     if s>al:al=s
-   mv.sort(key=sc.get,reverse=True)
+   mv.sort(key=sc.get,reverse=1)
    bm=mv[0];bs=sc[bm]
    if bs>9e4:break
   except AB:break
@@ -132,7 +134,7 @@ def w(q,r,o,pa,t):
    if x:return x
 def post(p,o):
  try:return json.load(u.urlopen(U+p,json.dumps(o).encode()))
- except Exception:return{'error':1}
+ except:return{'error':1}
 U=os.environ['MAKEFUN_ENV_URL']
 while(g:=post('/game',{})).get('status')!='done':
  while g.get('status')=='your_move':
